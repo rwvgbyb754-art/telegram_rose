@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: telegram-rose
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    plan: free
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: SITE_URL
+        sync: false

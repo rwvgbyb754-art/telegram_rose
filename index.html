@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050308"><title>Для тебя 🌹</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050308;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+body{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#190817 0,#08040b 45%,#030206 100%)}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+.message{position:absolute;bottom:7vh;left:50%;transform:translateX(-50%);width:min(90vw,440px);text-align:center;z-index:2;opacity:0;animation:show 1.5s 3.2s forwards}
+.message h1{font-size:clamp(23px,6vw,34px);font-weight:600;letter-spacing:.04em;margin:0 0 8px;text-shadow:0 0 18px #ff3b9c}
+.message p{margin:0;color:#d9b8cb;font-size:14px;letter-spacing:.08em}
+.hint{position:absolute;top:7vh;left:0;right:0;text-align:center;color:#8e6d83;font-size:11px;letter-spacing:.28em;text-transform:uppercase;opacity:0;animation:show 2s 1s forwards}
+@keyframes show{to{opacity:1}}
+</style></head>
+<body><canvas id="rose"></canvas><div class="hint">маленький сюрприз для тебя</div>
+<div class="message"><h1>Для тебя 🌹</h1><p>Пусть сегодня будет повод улыбнуться</p></div>
+<script>
+const c=document.getElementById('rose'),ctx=c.getContext('2d');let w,h,dpr,ps=[],start=0;
+const chars=['✦','·','*','+','♥','❀','✧','•','∘'];
+function shape(x,y){let X=(x-.5)*2,Y=(y-.47)*2,r=Math.hypot(X,Y),a=Math.atan2(Y,X),pet=.58+.22*Math.cos(7*a+1.5*r)+.1*Math.cos(3*a-2*r);
+let center=Math.hypot(X*.9,Y*1.05)<.22,stem=Math.abs(X+.02)<.025&&Y>.42&&Y<1.18;
+let leaf=(Math.pow((X-.23)/.25,2)+Math.pow((Y-.73)/.12,2)<1)||(Math.pow((X+.20)/.22,2)+Math.pow((Y-.88)/.10,2)<1);
+return {yes:(r<pet&&r>.12)||center||stem||leaf,center,stem,leaf};}
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ps=[];
+let s=Math.min(w*.82,h*.62),cx=w/2,cy=h*.43,step=Math.max(2.4,s/170);
+for(let y=-.08;y<1.2;y+=step/s*2.2)for(let x=-.08;x<1.08;x+=step/s*2.2){let q=shape(x,y);if(q.yes&&Math.random()>.13){let a=Math.random()*6.28,dist=Math.max(w,h)*(.35+Math.random()*.55);ps.push({x:cx+Math.cos(a)*dist,y:cy+Math.sin(a)*dist,tx:cx+(x-.5)*s,ty:cy+(y-.42)*s,...q,size:.65+Math.random()*1.5,phase:Math.random()*6.28,ch:chars[Math.floor(Math.random()*chars.length)]});}}}
+function draw(t){if(!start)start=t;ctx.clearRect(0,0,w,h);let g=ctx.createRadialGradient(w/2,h*.43,5,w/2,h*.43,Math.min(w,h)*.48);g.addColorStop(0,'rgba(155,15,85,.12)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+for(let p of ps){let prog=Math.max(0,Math.min(1,(t-start-(p.phase%2)*450)/2600)),ease=1-Math.pow(1-prog,3);p.x+=(p.tx-p.x)*Math.max(.018,ease*.085);p.y+=(p.ty-p.y)*Math.max(.018,ease*.085);let tw=.55+.45*Math.sin(t*.002+p.phase),color=p.stem?'#8fdb9b':p.leaf?'#d85c9b':p.center?'#fff0f8':tw>.72?'#fff0f8':'#ff4aab';ctx.globalAlpha=.35+tw*.65;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=prog>.8?7:2;ctx.font=`${p.size*2.3}px monospace`;ctx.fillText(p.ch,p.x,p.y);}
+ctx.globalAlpha=1;ctx.shadowBlur=0;for(let i=0;i<32;i++){let x=(i*97+t*.012)%w,y=(i*173)%h;ctx.fillStyle=`rgba(255,170,220,${.12+.18*Math.sin(t*.001+i)})`;ctx.fillRect(x,y,1,1);}requestAnimationFrame(draw);}
+addEventListener('resize',resize);resize();requestAnimationFrame(draw);
+</script></body></html>
